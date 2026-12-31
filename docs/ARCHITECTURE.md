@@ -308,14 +308,15 @@ All architecture decisions are derived from the static analysis inventory in
 
 ---
 
-## 12. Android Build & Distribution
+## 12. Multi-Platform Build & Distribution (Android, Android TV, Windows PC)
 
-Single Flutter codebase, two device flavors (dimension `device`):
+Single Flutter codebase targeting three native platforms:
 
-| Flavor | applicationId | Target | Extras |
+| Platform / Flavor | Target ID / applicationId | OS / Architecture | Features & Controls |
 |---|---|---|---|
-| `phone` (default) | `com.movieboxpro.android` | Phone / tablet, Android 9+ (minSdk 28, target 35) | standard LAUNCHER |
-| `tv` | `com.movieboxpro.android.tv` | Android TV 9+ | LEANBACK_LAUNCHER, `android:banner`, media-feature declarations |
+| **Android Phone** | `com.movieboxpro.android` | Android 9+ (API 28+) | Touch & mobile responsive layout |
+| **Android TV** | `com.movieboxpro.android.tv` | Android TV 9+ | LEANBACK_LAUNCHER, `android:banner`, D-pad focus & OS media key forwarding |
+| **Windows PC** | `moviebox_pro` | Windows 10/11 x64 | Standalone executable (`.exe`), keyboard shortcuts (<kbd>Space</kbd>, <kbd>Arrows</kbd>, <kbd>J</kbd>/<kbd>L</kbd>, <kbd>Esc</kbd>) |
 
 - `src/tv/AndroidManifest.xml` is auto-merged by AGP for the `tv` flavor.
 - TV-remote media keys that the OS intercepts before Flutter (play/pause/rewind/
@@ -325,26 +326,16 @@ Single Flutter codebase, two device flavors (dimension `device`):
 - Gradle: Flutter 3.50+ declarative `settings.gradle.kts` / `app/build.gradle.kts`
   (Kotlin DSL), AGP 9.3.1, Kotlin 2.4.20, wrapper at Gradle 9.5.1.
 
-### CI (`.github/workflows/build.yml`)
+### CI/CD Pipeline (`.github/workflows/build.yml`)
 
-- Matrix `phone` + `tv` → `flutter build apk --release --flavor <flavor>`,
-  artifact `movieboxpro-{phone,tv}.apk`.
-- Push of a `v*` tag → GitHub release with both APKs attached; the release body
-  includes the `versionCode` (consumed by the in-app updater below).
-- Manual dispatch → artifacts only, optional `version_code` override.
-- **Release signing** is optional and secret-driven:
-
-| Secret | Purpose |
-|---|---|
-| `ANDROID_KEYSTORE_BASE64` | base64 of the release `.jks` (decoded into the workspace) |
-| `ANDROID_KEYSTORE_PASSWORD` | keystore password |
-| `ANDROID_KEY_ALIAS` | key alias |
-| `ANDROID_KEY_PASSWORD` | key password |
-
-  CI appends `signing.*` properties to `android/gradle.properties`; when the
-  keystore file + properties are present the release build signs with it,
-  otherwise it falls back to the debug key so CI always produces installable
-  APKs. The keystore itself is never committed.
+- **Multi-Platform Matrix**:
+  - `ubuntu-latest`: builds `movieboxpro-phone.apk` and `movieboxpro-tv.apk`.
+  - `windows-latest`: builds `movieboxpro-windows.zip` (containing `moviebox_pro.exe` and runner libraries).
+- **Release Automation**:
+  - Triggers on pushes to `main`, release tags (`v*`), and manual `workflow_dispatch`.
+  - Automatically attaches all 3 platform binaries to **GitHub Releases** and marks the release as **`Latest`** (`make_latest: "true"`).
+- **Release Signing**:
+  - Optional secret-driven keystore (`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`). If absent, Android builds fall back to debug signing.
 
 ---
 
