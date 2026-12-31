@@ -1,4 +1,19 @@
-# MovieBox Pro Streaming Service
+<div align="center">
+
+# 🎬 MovieBox Pro Streaming Service
+
+**Multi-Platform Streaming Application & API Service Architecture**  
+*Built for Windows PC Desktop, Android Phone, and Android TV*
+
+[![Build Status](https://img.shields.io/github/actions/workflow/status/Zcross091/MovieBox-Pro/build.yml?branch=main&style=for-the-badge&logo=github&logoColor=white&label=Build%20Status)](https://github.com/Zcross091/MovieBox-Pro/actions)
+[![Latest Release](https://img.shields.io/github/v/release/Zcross091/MovieBox-Pro?style=for-the-badge&logo=github&logoColor=white&color=6366F1&label=Version)](https://github.com/Zcross091/MovieBox-Pro/releases/latest)
+[![Total Downloads](https://img.shields.io/github/downloads/Zcross091/MovieBox-Pro/total?style=for-the-badge&logo=github&logoColor=white&color=10B981&label=Downloads)](https://github.com/Zcross091/MovieBox-Pro/releases)
+[![Visitors](https://api.visitorbadge.io/api/visitors?path=Zcross091%2FMovieBox-Pro&countColor=%236366F1&style=for-the-badge&label=Visitors)](https://github.com/Zcross091/MovieBox-Pro)
+[![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20Android%20TV%20%7C%20Windows%20PC-007ACC?style=for-the-badge&logo=flutter&logoColor=white)](https://github.com/Zcross091/MovieBox-Pro/releases/latest)
+
+---
+
+</div>
 
 A working re-implementation of the MovieBox Pro streaming architecture based on analysis
 of the Android APK `MovieBoxPro_2026-12-25-20-48_26.1225.20_236_webRelease.apk`.
@@ -11,7 +26,7 @@ signing, and playback flow discovered in the MovieBox Pro APK. It includes:
 - **Backend** (Node.js/Express): API v2 server with AES-GCM session encryption,
   signed CDN URL generation, video catalog, and HLS manifests
 - **Frontend** (React): Web client for browsing, authentication, and video playback
-- **Mobile** (Flutter): Multi-platform application supporting Android, Android TV, and Windows PC
+- **Mobile & Desktop** (Flutter): Multi-platform application supporting Android Phone, Android TV, and Windows PC Desktop
 - **Documentation**: Full architecture breakdown based on the APK analysis
 
 ## Quick Start
@@ -34,12 +49,17 @@ npm install
 npm start
 ```
 
-### 3. Mobile / Desktop (Flutter)
+### 3. Mobile & Desktop App (Flutter)
 
 ```bash
 cd MovieBoxPro-Service/mobile
 flutter pub get
-flutter run
+
+# Run on Windows PC
+flutter run -d windows
+
+# Run on Android / TV
+flutter run -d <device>
 ```
 
 ## Demo Credentials
@@ -69,7 +89,7 @@ flutter run
 MovieBoxPro-Service/
 ├── backend/        # Node.js/Express API server
 ├── frontend/       # React web client
-├── mobile/         # Flutter multi-platform app (Android, TV, Windows PC)
+├── mobile/         # Flutter multi-platform app (Android Phone, TV, Windows PC)
 └── docs/           # ARCHITECTURE.md
 ```
 
