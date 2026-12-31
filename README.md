@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="https://capsule-render.vercel.app/api?type=waving&color=6366f1&height=220&section=header&text=MovieBox%20Pro&fontSize=50&desc=Multi-Platform%20Streaming%20App%20%26%20API%20Service&descSize=18&descAlignY=65&fontColor=ffffff" alt="MovieBox Pro Header Banner" width="100%"/>
+
 # 🎬 MovieBox Pro - Multi-Platform Streaming Service & Client
 
 **Open-Source Multi-Platform Media Streaming App & API v2 Service**  
