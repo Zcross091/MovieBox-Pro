@@ -220,14 +220,27 @@ MovieBoxPro-Service/
 │           └── Dashboard.js   # Account/session dashboard
 ├── mobile/
 │   ├── pubspec.yaml           # Flutter dependencies
-│   └── lib/
-│       ├── main.dart          # Flutter entry point
-│       ├── api_service.dart   # HTTP client for API v2
-│       ├── auth_provider.dart # Auth state management
-│       ├── login_screen.dart  # Login UI
-│       ├── home_screen.dart   # Home/browse UI
-│       ├── video_player_screen.dart  # Video playback UI
-│       └── dashboard_screen.dart # Account dashboard
+│   ├── lib/
+│   │   ├── main.dart          # Flutter entry point
+│   │   ├── api_service.dart   # HTTP client for API v2
+│   │   ├── auth_provider.dart # Auth state management
+│   │   ├── login_screen.dart  # Login UI
+│   │   ├── home_screen.dart   # Home/browse UI (+ startup update check)
+│   │   ├── video_player_screen.dart  # Video playback UI + TV key bindings
+│   │   ├── dashboard_screen.dart # Account dashboard
+│   │   ├── tv_keys.dart       # TV remote media-key channel (Dart half)
+│   │   └── update_service.dart # In-app updater (check + install + UI)
+│   └── android/
+│       ├── settings.gradle.kts     # Flutter 3.50+ declarative plugins
+│       ├── gradle.properties       # CI appends signing.* properties here
+│       ├── gradle/wrapper/         # Gradle 9.5.1 (required by AGP 9.3.1)
+│       └── app/
+│           ├── build.gradle.kts    # flavors phone/tv + conditional release signing
+│           ├── src/main/.../MainActivity.kt  # TV key forwarding + PackageInstaller
+│           ├── src/main/AndroidManifest.xml
+│           └── src/tv/AndroidManifest.xml   # leanback launcher + TV banner
+├── .github/
+│   └── workflows/build.yml  # matrix: phone + tv APKs, optional release signing
 └── docs/
     └── ARCHITECTURE.md        # This document
 ```
@@ -292,3 +305,80 @@ All architecture decisions are derived from the static analysis inventory in
 - Native ELF export inspection via REA (`inspect_native_exports`)
 - AndroidManifest.xml binary XML parsing
 - APK signature inspection (v2 scheme, 1 signer)
+
+---
+
+## 12. Android Build & Distribution
+
+Single Flutter codebase, two device flavors (dimension `device`):
+
+| Flavor | applicationId | Target | Extras |
+|---|---|---|---|
+| `phone` (default) | `com.movieboxpro.android` | Phone / tablet, Android 9+ (minSdk 28, target 35) | standard LAUNCHER |
+| `tv` | `com.movieboxpro.android.tv` | Android TV 9+ | LEANBACK_LAUNCHER, `android:banner`, media-feature declarations |
+
+- `src/tv/AndroidManifest.xml` is auto-merged by AGP for the `tv` flavor.
+- TV-remote media keys that the OS intercepts before Flutter (play/pause/rewind/
+  FF/stop/record/guide…) are caught in `MainActivity.onKeyDown` and forwarded
+  over the `movieboxpro/keys` MethodChannel (`lib/tv_keys.dart`). D-pad motion,
+  center-press and Back are native to Flutter's focus system.
+- Gradle: Flutter 3.50+ declarative `settings.gradle.kts` / `app/build.gradle.kts`
+  (Kotlin DSL), AGP 9.3.1, Kotlin 2.4.20, wrapper at Gradle 9.5.1.
+
+### CI (`.github/workflows/build.yml`)
+
+- Matrix `phone` + `tv` → `flutter build apk --release --flavor <flavor>`,
+  artifact `movieboxpro-{phone,tv}.apk`.
+- Push of a `v*` tag → GitHub release with both APKs attached; the release body
+  includes the `versionCode` (consumed by the in-app updater below).
+- Manual dispatch → artifacts only, optional `version_code` override.
+- **Release signing** is optional and secret-driven:
+
+| Secret | Purpose |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | base64 of the release `.jks` (decoded into the workspace) |
+| `ANDROID_KEYSTORE_PASSWORD` | keystore password |
+| `ANDROID_KEY_ALIAS` | key alias |
+| `ANDROID_KEY_PASSWORD` | key password |
+
+  CI appends `signing.*` properties to `android/gradle.properties`; when the
+  keystore file + properties are present the release build signs with it,
+  otherwise it falls back to the debug key so CI always produces installable
+  APKs. The keystore itself is never committed.
+
+---
+
+## 13. In-App Updater
+
+The app self-updates without the user visiting the release page.
+
+### Flow
+
+1. **Check** (`lib/update_service.dart`, on home screen start, phone flavor
+   only — Android TV has no practical "install unknown apps" flow):
+   - installed version via `MethodChannel("movieboxpro/updater").currentVersion`
+   - `GET https://api.github.com/repos/Zcross091/MovieBox-Pro/releases/latest`
+   - pick the flavor's asset (`movieboxpro-{phone,tv}.apk`)
+   - compare `versionCode` parsed from the release body
+     (fallback: dotted versionName from the tag)
+2. **Prompt**: bottom slide-up sheet — "Installed x.y.z → Latest a.b.c" with
+   **Later** (dismiss) and **Update now**.
+3. **Install** (`MainActivity.downloadAndInstall`):
+   - downloads the APK to internal storage (`filesDir/updates/`),
+     reporting progress over `EventChannel("movieboxpro/updater-progress")`
+     (`downloading` with percent → `installing`)
+   - `PackageInstaller` session + `commit(fd)`; on API 34+ uses
+     `startInstallPackage`, older devices `createInstallIntent()`
+   - system install UI is launched; a `SecurityException` (install-unknown
+     sources not permitted) routes to the settings screen and emits
+     `blocked`
+   - success → `done` (app is re-launched by the user's confirmation)
+
+### Notes
+
+- Requiring a *higher versionCode* for the update prompt means the pubspec
+  build number must be bumped with each release (or use the workflow's
+  `version_code` dispatch input).
+- `REQUEST_INSTALL_PACKAGES` is declared in both flavor manifests.
+- The check never blocks app startup: any network/API failure simply skips the
+  prompt.

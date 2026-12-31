@@ -1,5 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- In-app updater (shared with the phone flavor; unused on TV at runtime) -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <!-- Android TV: discoverable in the TV launcher, leanback-compatible,
          media-key (TV remote button) support. -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />

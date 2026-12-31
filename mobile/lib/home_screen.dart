@@ -4,6 +4,7 @@ import 'api_service.dart';
 import 'video_player_screen.dart';
 import 'auth_provider.dart';
 import 'dashboard_screen.dart';
+import 'update_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -21,6 +22,20 @@ class _HomeScreenState extends State<HomeScreen> {
   void initState() {
     super.initState();
     _loadVideos();
+    _checkForUpdate();
+  }
+
+  /// Deferred startup update check: slides the "Installed vs Latest" prompt
+  /// up from the bottom when a newer matching-flavor APK is published in the
+  /// repo's latest GitHub release. No-op on TV (self-install unsupported) and
+  /// on any network failure.
+  Future<void> _checkForUpdate() async {
+    await Future.delayed(const Duration(seconds: 2));
+    if (!mounted) return;
+    final update = await UpdateService().checkForUpdate();
+    if (update != null && mounted) {
+      showUpdateSheet(context, update);
+    }
   }
 
   Future<void> _loadVideos() async {

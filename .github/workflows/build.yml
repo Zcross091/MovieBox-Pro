@@ -102,21 +102,20 @@ jobs:
           } >> ${ANDROID_DIR}/gradle.properties
           echo "Release signing enabled (custom keystore)."
 
-      - name: Resolve versionCode (manual override)
-        id: version
+      - name: Override versionCode (manual dispatch only)
         if: github.event_name == 'workflow_dispatch' && inputs.version_code != ''
+        working-directory: mobile
         run: |
-          echo "VERSION_CODE=${{ inputs.version_code }}" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          sed -i -E "s/\+[0-9]+$/+${{ inputs.version_code }}/" pubspec.yaml
+          echo "versionCode overridden to ${{ inputs.version_code }}"
 
       - name: Build release APK (${{ matrix.variant }})
         working-directory: mobile
-        env:
-          VERSION_CODE: ${{ steps.version.outputs.VERSION_CODE }}
         run: |
           set -euo pipefail
           ARGS=(build apk --release)
           if [ -n "${{ matrix.flavor }}" ]; then ARGS+=(--flavor "${{ matrix.flavor }}"); fi
-          if [ -n "${VERSION_CODE:-}" ]; then ARGS+=(-v "${VERSION_CODE}"); fi
           flutter "${ARGS[@]}"
 
       - name: Collect APK
@@ -155,12 +154,21 @@ jobs:
           mkdir -p release-assets
           find apk -name '*.apk' -exec cp -v {} release-assets/ \;
 
+      - name: Read app version
+        id: version
+        run: |
+          set -euo pipefail
+          VLINE=$(sed -n 's/^version: *//p' mobile/pubspec.yaml)
+          # pubspec version is "<name>+<versionCode>"
+          echo "name=${VLINE%%+*}" >> "$GITHUB_OUTPUT"
+          echo "code=${VLINE#*+}" >> "$GITHUB_OUTPUT"
+
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
           body: |
-            ## MovieBox Pro
+            ## MovieBox Pro ${{ steps.version.outputs.name }}
 
             | File | App | Min Android | Notes |
             |---|---|---|---|
@@ -172,5 +180,11 @@ jobs:
             - OS-intercepted remote media keys (play / pause / rewind / FF / stop / guide)
               are forwarded to Flutter over the `movieboxpro/keys` channel
             - D-pad focus traversal is handled natively by Flutter
+
+            **In-app updates**
+            - The app checks this repo's latest release on startup and can
+              download + self-install the matching flavor's APK.
+
+            versionCode: ${{ steps.version.outputs.code }}
           files: |
             release-assets/*.apk
