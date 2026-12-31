@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/services.dart';
 
 /// Bridges TV-remote hardware key events that the Android OS intercepts
@@ -10,25 +8,12 @@ import 'package:flutter/services.dart';
 /// them over the "movieboxpro/keys" MethodChannel. D-pad movement, DPAD_CENTER
 /// and BACK are handled natively by Flutter's Focus system, so this class only
 /// sees the buttons Flutter never gets.
-///
-/// Usage (typically at app start, e.g. in main()):
-///
-///   TvKeys().start((action) {
-///     switch (action) {
-///       case 'media.play':
-///       case 'media.pause':
-///       case 'media.playPause':
-///         player.togglePlayPause();
-///       ...
-///     }
-///   });
 class TvKeys {
   static const MethodChannel _channel = MethodChannel('movieboxpro/keys');
-  StreamSubscription<String>? _sub;
 
   /// Starts listening for forwarded TV-remote keys.
   void start(void Function(String action) onKey) {
-    _sub ??= _channel.receiveBroadcastStream().listen((call) {
+    _channel.setMethodCallHandler((call) async {
       if (call.method == 'onKey') {
         onKey(call.arguments as String? ?? 'media.unknown');
       }
@@ -37,8 +22,6 @@ class TvKeys {
 
   /// Stops the listener and clears the Android-side handler.
   void dispose() {
-    _sub?.cancel();
-    _sub = null;
     _channel.setMethodCallHandler(null);
   }
 }

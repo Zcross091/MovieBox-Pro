@@ -118,9 +118,6 @@ class MainActivity : FlutterActivity() {
             KeyEvent.KEYCODE_MUTE,
             KeyEvent.KEYCODE_GUIDE,
             KeyEvent.KEYCODE_TV,
-            KeyEvent.KEYCODE_KBD,
-            KeyEvent.KEYCODE_VIDEO,
-            KeyEvent.KEYCODE_AV,
             KeyEvent.KEYCODE_INFO -> {
                 keyChannel?.invokeMethod("onKey", keyName(keyCode))
                 return true
@@ -136,8 +133,8 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun keyName(keyCode: Int): String = when (keyCode) {
-        KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_PLAY -> "media.play"
-        KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_PAUSE -> "media.pause"
+        KeyEvent.KEYCODE_MEDIA_PLAY -> "media.play"
+        KeyEvent.KEYCODE_MEDIA_PAUSE -> "media.pause"
         KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> "media.playPause"
         KeyEvent.KEYCODE_MEDIA_STOP, KeyEvent.KEYCODE_MEDIA_CLOSE -> "media.stop"
         KeyEvent.KEYCODE_MEDIA_REWIND -> "media.rewind"

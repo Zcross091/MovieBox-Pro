@@ -37,17 +37,9 @@ class MovieBoxProApp extends StatelessWidget {
           background: Color(0xFF0B0B0E),
           onPrimary: Colors.white,
         ),
-        cardTheme: const CardTheme(
-          color: Color(0xFF181822),
-          elevation: 4,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(12)),
-          ),
-        ),
         appBarTheme: const AppBarTheme(
           backgroundColor: Color(0xFF0B0B0E),
           elevation: 0,
-          scaffoldLineWidth: 0,
         ),
         bottomNavigationBarTheme: const BottomNavigationBarThemeData(
           backgroundColor: Color(0xFF121218),

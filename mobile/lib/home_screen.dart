@@ -395,7 +395,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 8),
               Text(
                 video['title'] ?? 'Featured Title',
-                style: const TextStyle(fontSize: 26, fontWeight: FontWeight.black, color: Colors.white),
+                style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: Colors.white),
               ),
               const SizedBox(height: 6),
               Text(
