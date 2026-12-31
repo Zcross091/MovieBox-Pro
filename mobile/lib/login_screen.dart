@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'auth_provider.dart';
-import 'home_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -33,91 +32,129 @@ class _LoginScreenState extends State<LoginScreen> {
       _emailController.text,
       _passwordController.text,
     );
+    if (!mounted) return;
     setState(() => _isLoading = false);
-    if (!success && mounted) {
-      setState(() => _error = auth.error);
-    }
-    if (success && mounted) {
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => const HomeScreen()),
-      );
+
+    if (!success) {
+      setState(() => _error = auth.error ?? 'Authentication failed');
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFF0B0B0E),
       body: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(28),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.shield, size: 64, color: Color(0xFF10B981)),
-              const SizedBox(height: 16),
-              const Text(
-                'MovieBox Pro',
-                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE50914).withOpacity(0.15),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFFE50914).withOpacity(0.4), width: 2),
+                ),
+                child: const Icon(Icons.movie_filter, size: 48, color: Color(0xFFE50914)),
               ),
-              const SizedBox(height: 8),
-              const Text(
-                'Sign in to your account',
-                style: TextStyle(color: Colors.grey),
+              const SizedBox(height: 20),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: const [
+                  Text(
+                    'MovieBox',
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Colors.white),
+                  ),
+                  Text(
+                    ' PRO',
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: Color(0xFFE50914)),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Sign in to your streaming account',
+                style: TextStyle(color: Colors.grey[400], fontSize: 13),
               ),
               const SizedBox(height: 32),
               if (_error != null)
                 Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(bottom: 16),
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: Colors.red.withOpacity(0.1),
-                    border: Border.all(color: Colors.red.withOpacity(0.3)),
-                    borderRadius: BorderRadius.circular(8),
+                    color: const Color(0xFFE50914).withOpacity(0.15),
+                    border: Border.all(color: const Color(0xFFE50914)),
+                    borderRadius: BorderRadius.circular(10),
                   ),
-                  child: Text(_error!, style: const TextStyle(color: Colors.red)),
+                  child: Text(_error!, style: const TextStyle(color: Colors.white, fontSize: 13)),
                 ),
-              const SizedBox(height: 16),
               TextField(
                 controller: _emailController,
-                decoration: const InputDecoration(
-                  labelText: 'Email',
-                  prefixIcon: Icon(Icons.person),
+                style: const TextStyle(color: Colors.white),
+                decoration: InputDecoration(
+                  labelText: 'Email Address',
+                  labelStyle: TextStyle(color: Colors.grey[400]),
+                  prefixIcon: const Icon(Icons.person, color: Color(0xFFE50914)),
                   filled: true,
+                  fillColor: const Color(0xFF161622),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
               TextField(
                 controller: _passwordController,
                 obscureText: true,
-                decoration: const InputDecoration(
+                style: const TextStyle(color: Colors.white),
+                decoration: InputDecoration(
                   labelText: 'Password',
-                  prefixIcon: Icon(Icons.lock),
+                  labelStyle: TextStyle(color: Colors.grey[400]),
+                  prefixIcon: const Icon(Icons.lock, color: Color(0xFFE50914)),
                   filled: true,
+                  fillColor: const Color(0xFF161622),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
                 ),
               ),
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
-                height: 48,
+                height: 50,
                 child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFFE50914),
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
                   onPressed: _isLoading ? null : _login,
                   child: _isLoading
                       ? const SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
                         )
-                      : const Text('Sign In'),
+                      : const Text(
+                          'Sign In',
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                        ),
                 ),
               ),
-              const SizedBox(height: 16),
-              const Text(
-                'demo@movieboxpro.app / demo123',
-                style: TextStyle(fontSize: 12, color: Colors.grey),
+              const SizedBox(height: 20),
+              Text(
+                'Demo Account: demo@movieboxpro.app / demo123',
+                style: TextStyle(fontSize: 12, color: Colors.grey[500]),
               ),
-              const SizedBox(height: 8),
-              const Text(
+              const SizedBox(height: 6),
+              Text(
                 'Session: AES-GCM + KeyStore (moviebox_api_v2_aes)',
-                style: TextStyle(fontSize: 11, color: Colors.grey),
+                style: TextStyle(fontSize: 11, color: Colors.grey[600]),
               ),
             ],
           ),
