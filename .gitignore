@@ -10,5 +10,16 @@ build/
 .pub-cache/
 pubspec.lock
 
+# Android / Gradle
+mobile/android/.gradle/
+mobile/android/local.properties
+mobile/android/key.properties
+mobile/android/app/build/
+mobile/build/
+.gradle/
+
+# Release keystore (never commit)
+.keystore/
+
 # Env
 .env

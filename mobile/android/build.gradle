@@ -1,0 +1,23 @@
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+val newBuildDir: Directory = rootProject.layout.buildDirectory.dir("android").asFile
+subprojects {
+    val thisBuildDir: Directory = layout.buildDirectory.asFile
+    if (thisBuildDir == newBuildDir) {
+        logger.lifecycle("WARNING: $thisBuildDir was removed; the build now writes to ${newBuildDir}. Consider removing it.")
+    }
+}
+subprojects {
+    afterEvaluate {
+        if (plugins.hasPlugin("com.android.application")) {
+            android {
+                buildDir = newBuildDir
+            }
+        }
+    }
+}
