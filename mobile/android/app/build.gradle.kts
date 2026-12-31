@@ -9,14 +9,11 @@ plugins {
 android {
     namespace = "com.movieboxpro.android"
     compileSdk = flutter.compileSdkVersion
+    ndkVersion = flutter.ndkVersion
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    kotlinOptions {
-        jvmTarget = "17"
     }
 
     defaultConfig {
@@ -73,6 +70,14 @@ android {
         }
     }
 
+}
+
+// jvmTarget via the KGP compilerOptions DSL (kotlinOptions/jvmTarget are
+// error-level deprecated in Kotlin 2.4.x and fail script compilation).
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
 }
 
 flutter {
