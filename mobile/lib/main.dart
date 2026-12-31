@@ -28,10 +28,32 @@ class MovieBoxProApp extends StatelessWidget {
       title: 'MovieBox Pro',
       debugShowCheckedModeBanner: false,
       theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: const Color(0xFF0F0F0F),
+        useMaterial3: true,
+        scaffoldBackgroundColor: const Color(0xFF0B0B0E),
         colorScheme: const ColorScheme.dark(
-          primary: Color(0xFF6366F1),
-          secondary: Color(0xFF10B981),
+          primary: Color(0xFFE50914), // MovieBox Pro Red
+          secondary: Color(0xFFFFB800), // VIP Gold
+          surface: Color(0xFF14141B),
+          background: Color(0xFF0B0B0E),
+          onPrimary: Colors.white,
+        ),
+        cardTheme: const CardTheme(
+          color: Color(0xFF181822),
+          elevation: 4,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(12)),
+          ),
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFF0B0B0E),
+          elevation: 0,
+          scaffoldLineWidth: 0,
+        ),
+        bottomNavigationBarTheme: const BottomNavigationBarThemeData(
+          backgroundColor: Color(0xFF121218),
+          selectedItemColor: Color(0xFFE50914),
+          unselectedItemColor: Color(0xFF8A8A9E),
+          type: BottomNavigationBarType.fixed,
         ),
       ),
       home: const AppRouter(),
