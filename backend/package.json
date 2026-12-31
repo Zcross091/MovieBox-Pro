@@ -1,0 +1,26 @@
+{
+  "name": "movieboxpro-backend",
+  "version": "26.1225.20",
+  "description": "MovieBox Pro streaming service backend - API v2 with session encryption and signed stream URLs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "helmet": "^7.1.0",
+    "express-rate-limit": "^7.1.5"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "architecture": {
+    "inspiredBy": "MovieBox Pro APK 26.1225.20 reverse engineering",
+    "crypto": "AES-GCM session envelopes matching session.c (classes4.dex)",
+    "keyStore": "moviebox_api_v2_aes, moviebox_api_v2_rsa",
+    "streamSigning": "KEY1..KEY8 CDN URL parameters",
+    "playback": "ExoPlayer / FebPlayer (VLC + FFmpeg + live555)"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "app": {
+    "name": "MovieBox Pro",
+    "version": "26.1225.20",
+    "package": "com.movieboxpro.android"
+  },
+  "crypto": {
+    "aesAlgorithm": "AES/GCM/NoPadding",
+    "keySize": 256,
+    "ivLength": 12,
+    "tagLength": 128,
+    "keyStoreAliases": [
+      "moviebox_api_v2_aes",
+      "moviebox_api_v2_rsa"
+    ],
+    "sessionEnvelopeVersion": 1
+  },
+  "stream": {
+    "cdnHost": "sz-hk1.shegu.net:8443",
+    "cdnPath": "/vip/p4/",
+    "keyParams": {
+      "KEY1": "auth_token",
+      "KEY2": "expiry_timestamp",
+      "KEY3": "quality_tier",
+      "KEY4": "region",
+      "KEY5": "output_filename",
+      "KEY7": "quality_list",
+      "KEY8": "segment_count"
+    },
+    "qualityListId": "febbox_video_quality_list_v3",
+    "defaultQuality": "1080p",
+    "qualities": ["360p", "720p", "1080p", "4K", "8K", "org"]
+  },
+  "server": {
+    "port": 3000,
+    "host": "0.0.0.0",
+    "cors": true
+  }
+}
