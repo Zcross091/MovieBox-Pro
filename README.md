@@ -1,7 +1,7 @@
 # MovieBox Pro Streaming Service
 
-A working re-implementation of the MovieBox Pro streaming architecture, reverse-engineered
-from the Android APK `MovieBoxPro_2026-12-25-20-48_26.1225.20_236_webRelease.apk`.
+A working re-implementation of the MovieBox Pro streaming architecture based on analysis
+of the Android APK `MovieBoxPro_2026-12-25-20-48_26.1225.20_236_webRelease.apk`.
 
 ## What This Is
 
@@ -11,8 +11,8 @@ signing, and playback flow discovered in the MovieBox Pro APK. It includes:
 - **Backend** (Node.js/Express): API v2 server with AES-GCM session encryption,
   signed CDN URL generation, video catalog, and HLS manifests
 - **Frontend** (React): Web client for browsing, authentication, and video playback
-- **Mobile** (Flutter): Mobile app mirroring the original APK's Flutter add-to-app architecture
-- **Documentation**: Full architecture breakdown based on the reverse-engineered APK
+- **Mobile** (Flutter): Multi-platform application supporting Android, Android TV, and Windows PC
+- **Documentation**: Full architecture breakdown based on the APK analysis
 
 ## Quick Start
 
@@ -34,7 +34,7 @@ npm install
 npm start
 ```
 
-### 3. Mobile (Flutter)
+### 3. Mobile / Desktop (Flutter)
 
 ```bash
 cd MovieBoxPro-Service/mobile
@@ -48,7 +48,7 @@ flutter run
 - Password: `demo123`
 - VIP: Yes
 
-## Key Architecture Features (from APK reverse engineering)
+## Key Architecture Features
 
 | Feature | Implementation |
 |---|---|
@@ -69,7 +69,7 @@ flutter run
 MovieBoxPro-Service/
 ├── backend/        # Node.js/Express API server
 ├── frontend/       # React web client
-├── mobile/         # Flutter mobile app
+├── mobile/         # Flutter multi-platform app (Android, TV, Windows PC)
 └── docs/           # ARCHITECTURE.md
 ```
 
@@ -85,5 +85,5 @@ Full inventory saved to `streams.txt` in the parent LazorBeak directory.
 
 ## License
 
-This is a research/reimplementation project based on reverse-engineered APK analysis.
+This is a research/reimplementation project based on static APK analysis.
 The original MovieBox Pro trademarks and content belong to their respective owners.
