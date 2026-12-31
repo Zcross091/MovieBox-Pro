@@ -27,6 +27,9 @@ concurrency:
   group: multi-platform-release-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: write
+
 env:
   ANDROID_DIR: mobile/android
 
@@ -136,8 +139,11 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Enable Windows Desktop
-        run: flutter config --enable-windows-desktop
+      - name: Enable Windows Desktop & Scaffold Windows Runner
+        working-directory: mobile
+        run: |
+          flutter config --enable-windows-desktop
+          flutter create --platforms=windows .
 
       - name: Flutter pub get
         working-directory: mobile
@@ -165,6 +171,8 @@ jobs:
     name: Create GitHub Release
     runs-on: ubuntu-latest
     needs: [build-android, build-windows]
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
