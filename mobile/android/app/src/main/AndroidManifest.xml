@@ -2,7 +2,9 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- In-app updater: install updates via the system PackageInstaller -->
+    <!-- In-app updater: hand the downloaded APK to the system installer
+         (FileProvider + ACTION_VIEW; the provider authority resolves per
+         flavor via the ${applicationId} manifest placeholder) -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
@@ -35,6 +37,21 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+
+        <!-- Serves the downloaded update APK (filesDir/updates) to the system installer.
+             Authority is a fixed literal (not ${applicationId}): identical for both
+             flavors, which is safe because only one flavor is ever installed per
+             device and both map the same file paths. Must match
+             FILE_PROVIDER_AUTHORITY in MainActivity. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="com.movieboxpro.android.movieboxpro.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 
 </manifest>

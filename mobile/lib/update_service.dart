@@ -77,9 +77,13 @@ class UpdateService {
       // The CI release publishes one APK per flavor with a fixed name.
       final assetName = 'movieboxpro-$flavor.apk';
       final assets = (release['assets'] as List?) ?? const [];
-      final asset = assets
-          .cast<Map<String, dynamic>>()
-          .firstWhere((a) => a['name'] == assetName, orNull: true);
+      Map<String, dynamic>? asset;
+      for (final a in assets.cast<Map<String, dynamic>>()) {
+        if (a['name'] == assetName) {
+          asset = a;
+          break;
+        }
+      }
       if (asset == null) return null;
 
       final tag = (release['tag_name'] as String?) ?? '';
@@ -312,9 +316,9 @@ class _UpdateSheetState extends State<UpdateSheet> {
       case _InstallStage.downloading:
         return _line('Downloading… $_percent%', Colors.white70);
       case _InstallStage.installing:
-        return const _line('Preparing system installer…', Colors.white70);
+        return _line('Preparing system installer…', Colors.white70);
       case _InstallStage.done:
-        return const _line('Confirm the install in the system dialog.', Colors.white70);
+        return _line('Confirm the install in the system dialog.', Colors.white70);
       case _InstallStage.blocked:
         return _line(_message.isEmpty
             ? 'Install blocked by the system.'

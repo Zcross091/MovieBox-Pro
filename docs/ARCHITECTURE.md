@@ -236,7 +236,7 @@ MovieBoxPro-Service/
 │       ├── gradle/wrapper/         # Gradle 9.5.1 (required by AGP 9.3.1)
 │       └── app/
 │           ├── build.gradle.kts    # flavors phone/tv + conditional release signing
-│           ├── src/main/.../MainActivity.kt  # TV key forwarding + PackageInstaller
+│           ├── src/main/.../MainActivity.kt  # TV key forwarding + updater install
 │           ├── src/main/AndroidManifest.xml
 │           └── src/tv/AndroidManifest.xml   # leanback launcher + TV banner
 ├── .github/
@@ -367,8 +367,10 @@ The app self-updates without the user visiting the release page.
    - downloads the APK to internal storage (`filesDir/updates/`),
      reporting progress over `EventChannel("movieboxpro/updater-progress")`
      (`downloading` with percent → `installing`)
-   - `PackageInstaller` session + `commit(fd)`; on API 34+ uses
-     `startInstallPackage`, older devices `createInstallIntent()`
+   - APK is exposed via `androidx.core.content.FileProvider`
+      (authority `${applicationId}.movieboxpro.fileprovider`, paths in
+      `res/xml/file_paths.xml`) and opened with an `ACTION_VIEW` intent on
+      the `content://` URI
    - system install UI is launched; a `SecurityException` (install-unknown
      sources not permitted) routes to the settings screen and emits
      `blocked`

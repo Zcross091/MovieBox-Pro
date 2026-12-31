@@ -28,7 +28,7 @@ class TvKeys {
 
   /// Starts listening for forwarded TV-remote keys.
   void start(void Function(String action) onKey) {
-    _sub ??= _channel.setMethodCallHandler((call) async {
+    _sub ??= _channel.receiveBroadcastStream().listen((call) {
       if (call.method == 'onKey') {
         onKey(call.arguments as String? ?? 'media.unknown');
       }

@@ -89,18 +89,26 @@ class _HomeScreenState extends State<HomeScreen> {
                             ],
                           ),
                         )
-                      : GridView.builder(
-                          padding: const EdgeInsets.all(16),
-                          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: 2,
-                            childAspectRatio: 0.65,
-                            crossAxisSpacing: 12,
-                            mainAxisSpacing: 12,
-                          ),
-                          itemCount: _filtered.length,
-                          itemBuilder: (context, index) {
-                            final video = _filtered[index];
-                            return _buildVideoCard(video);
+                      : LayoutBuilder(
+                          builder: (context, constraints) {
+                            final width = constraints.maxWidth;
+                            final crossAxisCount = width > 1200
+                                ? 5
+                                : (width > 800 ? 4 : (width > 600 ? 3 : 2));
+                            return GridView.builder(
+                              padding: const EdgeInsets.all(16),
+                              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: crossAxisCount,
+                                childAspectRatio: 0.65,
+                                crossAxisSpacing: 12,
+                                mainAxisSpacing: 12,
+                              ),
+                              itemCount: _filtered.length,
+                              itemBuilder: (context, index) {
+                                final video = _filtered[index];
+                                return _buildVideoCard(video);
+                              },
+                            );
                           },
                         ),
                 ),

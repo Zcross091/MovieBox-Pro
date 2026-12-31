@@ -1,12 +1,11 @@
 package com.movieboxpro.android
 
 import android.content.Intent
-import android.hardware.KeyEvent
 import android.net.Uri
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
-import android.os.ParcelFileDescriptor
+import android.view.KeyEvent
+import androidx.core.content.FileProvider
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -36,8 +35,8 @@ import java.net.URL
  *                {stage: "error", message}
  *
  * `install` downloads a release APK to internal storage and hands it to the
- * system installer via PackageInstaller, so the user never has to visit the
- * release page.
+ * system installer via FileProvider + ACTION_VIEW, so the user never has to
+ * visit the release page.
  */
 class MainActivity : FlutterActivity() {
 
@@ -154,7 +153,7 @@ class MainActivity : FlutterActivity() {
     }
 
     // ---------------------------------------------------------------------
-    // In-app updater: download APK -> PackageInstaller -> system install UI
+    // In-app updater: download APK -> FileProvider -> system install UI
     // ---------------------------------------------------------------------
 
     private fun emitProgress(stage: String, extra: Map<String, Any> = emptyMap()) {
@@ -210,48 +209,37 @@ class MainActivity : FlutterActivity() {
                     return@Thread
                 }
 
-                // 2. Hand the APK to the system installer via PackageInstaller
+                // 2. Hand the APK to the system installer.
+                //    FileProvider exposes filesDir/updates (see res/xml/file_paths.xml)
+                //    as a content:// URI; ACTION_VIEW on an APK URI shows the
+                //    system install dialog. This only uses ancient, stable APIs
+                //    (no PackageInstaller, whose surface changed in API 34/36).
                 emitProgress("installing")
-                @Suppress("DEPRECATION")
-                val session = packageManager.packageInstaller.openSession(target, target.length())
-                try {
-                    @Suppress("DEPRECATION")
-                    val response = session.openOutputStream()
-                    val fd = response.channel
-                    ParcelFileDescriptor.AutoCloseOutputStream(fd).use { out ->
-                        target.inputStream().copyTo(out)
-                    }
-                    @Suppress("DEPRECATION")
-                    session.commit(fd)
+                val authority = "$packageName.movieboxpro.fileprovider"
+                val uri = FileProvider.getUriForFile(this, authority, target)
+                val install = Intent(Intent.ACTION_VIEW)
+                    .setDataAndType(uri, "application/vnd.android.package-archive")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
 
-                    val intent: Intent =
-                        if (Build.VERSION.SDK_INT >= 34) {
-                            packageManager.packageInstaller.startInstallPackage(session.sessionId, Intent())
-                        } else {
-                            @Suppress("DEPRECATION")
-                            session.createInstallIntent()
-                        }
-                    uiHandler.post {
-                        try {
-                            startActivity(intent)
-                            emitProgress("done")
-                        } catch (e: SecurityException) {
-                            // "Install unknown apps" not allowed for this source yet.
-                            val settings = Intent(
-                                android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                Uri.parse("package:$packageName"),
-                            )
-                            startActivity(settings)
-                            emitProgress(
-                                "blocked",
-                                mapOf("message" to "Permission to install unknown apps is required"),
-                            )
-                        }
+                uiHandler.post {
+                    try {
+                        startActivity(install)
+                        emitProgress("done")
+                    } catch (e: SecurityException) {
+                        // "Install unknown apps" not allowed for this source yet.
+                        val settings = Intent(
+                            android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                            Uri.parse("package:$packageName"),
+                        )
+                        startActivity(settings)
+                        emitProgress(
+                            "blocked",
+                            mapOf("message" to "Permission to install unknown apps is required"),
+                        )
                     }
-                } finally {
-                    session.close()
                 }
-                target.delete() // the installer session already holds a copy
+                // NOTE: keep `target` on disk — the installer reads it through
+                // the content:// URI; deleting it would break the install.
             } catch (e: Exception) {
                 emitProgress("error", mapOf("message" to (e.message ?: "Update failed")))
             }

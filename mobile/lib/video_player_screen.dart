@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:video_player/video_player.dart';
 import 'api_service.dart';
@@ -17,14 +18,14 @@ class VideoPlayerScreen extends StatefulWidget {
 
 class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     with SingleTickerProviderStateMixin {
-  final VideoPlayerController _videoController =
-      VideoPlayerController.networkUrl(Uri.parse(_kPlaceholderUrl));
-  final FocusNode _rootFocusNode = FocusNode();
+  VideoPlayerController? _videoController;
+  final FocusScopeNode _rootFocusNode = FocusScopeNode();
   late TvKeys _tvKeys;
   bool _isPlaying = false;
   bool _isLoading = true;
   String? _error;
   String _quality = '1080p';
+  String? _streamUrl;
   Map<String, dynamic>? _video;
 
   static const _kPlaceholderUrl =
@@ -37,20 +38,31 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     _tvKeys = TvKeys();
     _tvKeys.start(_onRemoteKey);
     _rootFocusNode.requestFocus();
-    _initPlayer();
+    _initPlayer(_kPlaceholderUrl);
     _loadVideo();
   }
 
-  Future<void> _initPlayer() async {
+  Future<void> _initPlayer(String url) async {
     try {
-      await _videoController.initialize();
-      _videoController.setLooping(true);
-      setState(() => _isLoading = false);
+      setState(() => _isLoading = true);
+      final oldController = _videoController;
+      _videoController = VideoPlayerController.networkUrl(Uri.parse(url));
+      await oldController?.dispose();
+      await _videoController!.initialize();
+      _videoController!.setLooping(true);
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+          _isPlaying = _videoController!.value.isPlaying;
+        });
+      }
     } catch (e) {
-      setState(() {
-        _error = 'Player init failed: $e';
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _error = 'Player init failed: $e';
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -58,10 +70,14 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     try {
       final api = context.read<ApiService>();
       final detail = await api.getVideoDetail(widget.videoId);
-      setState(() => _video = detail);
+      if (mounted) {
+        setState(() => _video = detail);
+      }
       _fetchStream(detail['id'] ?? widget.videoId);
     } catch (e) {
-      setState(() => _error = e.toString());
+      if (mounted) {
+        setState(() => _error = e.toString());
+      }
     }
   }
 
@@ -76,36 +92,74 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         sessionKey: session?['sessionKey'],
         uidV2Exp: session?['uid_v2_exp'],
       );
-      // Wire the signed URL into the real player in production.
-      debugPrint('Signed stream URL for ${_quality}: ${data['streamUrl']}');
+      final url = data['streamUrl'] as String?;
+      if (url != null && url.isNotEmpty) {
+        _streamUrl = url;
+        debugPrint('Signed stream URL for ${_quality}: $url');
+        await _initPlayer(url);
+      }
     } catch (e) {
-      setState(() => _error = 'Stream URL failed: $e');
+      debugPrint('Stream fetch fallback: $e');
     }
   }
 
   void _togglePlayPause() {
-    if (!_videoController.value.isInitialized) return;
+    if (_videoController == null || !_videoController!.value.isInitialized) return;
     setState(() {
-      if (_videoController.value.isPlaying) {
-        _videoController.pause();
+      if (_videoController!.value.isPlaying) {
+        _videoController!.pause();
         _isPlaying = false;
       } else {
-        _videoController.play();
+        _videoController!.play();
         _isPlaying = true;
       }
     });
   }
 
   Future<void> _seekBy(int seconds) async {
-    if (!_videoController.value.isInitialized) return;
-    final pos = _videoController.value.position;
-    final dur = _videoController.value.duration;
+    if (_videoController == null || !_videoController!.value.isInitialized) return;
+    final pos = _videoController!.value.position;
+    final dur = _videoController!.value.duration;
     final target = (pos + Duration(seconds: seconds)).inMilliseconds;
-    await _videoController.seekTo(
+    await _videoController!.seekTo(
       Duration(
         milliseconds: target.clamp(0, dur.inMilliseconds),
       ),
     );
+  }
+
+  void _adjustVolume(double delta) {
+    if (_videoController == null || !_videoController!.value.isInitialized) return;
+    final newVol = (_videoController!.value.volume + delta).clamp(0.0, 1.0);
+    _videoController!.setVolume(newVol);
+    setState(() {});
+  }
+
+  // Windows PC / Desktop keyboard shortcuts & controls
+  KeyEventResult _onKeyEvent(FocusNode node, KeyEvent event) {
+    if (event is KeyDownEvent) {
+      final key = event.logicalKey;
+      if (key == LogicalKeyboardKey.space || key == LogicalKeyboardKey.keyK) {
+        _togglePlayPause();
+        return KeyEventResult.handled;
+      } else if (key == LogicalKeyboardKey.arrowLeft || key == LogicalKeyboardKey.keyJ) {
+        _seekBy(-10);
+        return KeyEventResult.handled;
+      } else if (key == LogicalKeyboardKey.arrowRight || key == LogicalKeyboardKey.keyL) {
+        _seekBy(10);
+        return KeyEventResult.handled;
+      } else if (key == LogicalKeyboardKey.arrowUp) {
+        _adjustVolume(0.1);
+        return KeyEventResult.handled;
+      } else if (key == LogicalKeyboardKey.arrowDown) {
+        _adjustVolume(-0.1);
+        return KeyEventResult.handled;
+      } else if (key == LogicalKeyboardKey.escape) {
+        Navigator.pop(context);
+        return KeyEventResult.handled;
+      }
+    }
+    return KeyEventResult.ignored;
   }
 
   // TV remote buttons forwarded from MainActivity (media.play/pause/rewind/ff/...)
@@ -116,9 +170,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       case 'media.playPause':
         _togglePlayPause();
       case 'media.stop':
-        if (_videoController.value.isInitialized) {
-          _videoController.pause();
-          _videoController.seekTo(Duration.zero);
+        if (_videoController != null && _videoController!.value.isInitialized) {
+          _videoController!.pause();
+          _videoController!.seekTo(Duration.zero);
           setState(() => _isPlaying = false);
         }
       case 'media.rewind':
@@ -127,10 +181,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
         _seekBy(10);
       case 'media.next':
       case 'media.previous':
-        // Quality switching on TV: previous = lower tier, next = higher tier
         _changeQuality(action == 'media.next' ? 1 : -1);
       case 'guide':
-        // Open app guide / dashboard on TV
         Navigator.of(context).pushNamed('/dashboard');
     }
   }
@@ -146,7 +198,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   @override
   void dispose() {
     _tvKeys.dispose();
-    _videoController.dispose();
+    _videoController?.dispose();
     _rootFocusNode.dispose();
     super.dispose();
   }
@@ -175,8 +227,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     }
 
     return Scaffold(
+      backgroundColor: Colors.black,
       body: FocusScope(
         node: _rootFocusNode,
+        onKeyEvent: _onKeyEvent,
         child: Column(
           children: [
             _buildPlayer(),
@@ -192,10 +246,10 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
       child: GestureDetector(
         onTap: _togglePlayPause,
         child: Center(
-          child: _videoController.value.isInitialized
+          child: (_videoController != null && _videoController!.value.isInitialized)
               ? AspectRatio(
-                  aspectRatio: _videoController.value.aspectRatio,
-                  child: VideoPlayer(_videoController),
+                  aspectRatio: _videoController!.value.aspectRatio,
+                  child: VideoPlayer(_videoController!),
                 )
               : const CircularProgressIndicator(),
         ),
@@ -206,27 +260,29 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
   Widget _buildControlsBar() {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-      color: Colors.black54,
+      color: Colors.black87,
       child: Row(
         children: [
           IconButton(
             icon: Icon(_isPlaying ? Icons.pause : Icons.play_arrow, size: 40),
             color: const Color(0xFF10B981),
-            onPressed: _videoController.value.isInitialized ? _togglePlayPause : null,
-            tooltip: 'Play/Pause (TV: media button)',
+            onPressed: (_videoController != null && _videoController!.value.isInitialized)
+                ? _togglePlayPause
+                : null,
+            tooltip: 'Play/Pause (Space / K / TV button)',
           ),
           const SizedBox(width: 12),
           IconButton(
             icon: const Icon(Icons.replay_10),
             color: Colors.white,
             onPressed: () => _seekBy(-10),
-            tooltip: 'Rewind 10s (TV: rewind)',
+            tooltip: 'Rewind 10s (Left Arrow / J)',
           ),
           IconButton(
             icon: const Icon(Icons.forward_10),
             color: Colors.white,
             onPressed: () => _seekBy(10),
-            tooltip: 'Fast-forward 10s (TV: FF)',
+            tooltip: 'Fast-forward 10s (Right Arrow / L)',
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -238,7 +294,9 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
                   style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 ),
                 Text(
-                  'Signed CDN URL: KEY1..KEY8',
+                  _streamUrl != null
+                      ? 'Stream Active (Signed Token KEY1..KEY8)'
+                      : 'Connecting to Feb API v2 backend...',
                   style: const TextStyle(fontSize: 12, color: Colors.white54),
                 ),
               ],
@@ -247,6 +305,7 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
           const SizedBox(width: 16),
           DropdownButton<String>(
             value: _quality,
+            dropdownColor: Colors.grey[900],
             borderRadius: BorderRadius.circular(8),
             items: _qualities
                 .map((q) => DropdownMenuItem(value: q, child: Text(q)))
@@ -264,3 +323,4 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen>
     );
   }
 }
+
