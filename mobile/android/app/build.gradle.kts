@@ -1,3 +1,5 @@
+import java.io.File
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -45,7 +47,7 @@ android {
     // Release signing: keys are injected as gradle properties by CI
     // (.github/workflows/build.yml) and never committed to the repo.
     val keystorePath: String? = rootProject.properties["signing.storeFile"] as? String
-    val keystoreFile = if (keystorePath != null) java.io.File(keystorePath) else null
+    val keystoreFile = if (keystorePath != null) File(keystorePath) else null
     val keystoreConfigured = keystoreFile != null && keystoreFile.exists()
 
     signingConfigs {
