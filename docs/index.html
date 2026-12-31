@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MovieBox Pro - Multi-Platform Media Streaming Service & App</title>
+  <meta name="description" content="Official website for MovieBox Pro. Native streaming software for Windows PC, Android Phone, and Android TV powered by REST API v2 and AES-GCM session crypto.">
+  <meta name="keywords" content="MovieBox Pro, Streaming Service, Windows PC App, Android TV, Android APK, Flutter Streaming, Token Signed CDN, Media Player">
+
+  <!-- Open Graph / Social -->
+  <meta property="og:title" content="MovieBox Pro - Multi-Platform Streaming Service">
+  <meta property="og:description" content="Native streaming application for Windows PC, Android Phone, and Android TV with REST API v2 stream signing.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://zcross091.github.io/MovieBox-Pro/">
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      /* Palette: Blood & Light Mixture with Professionalism */
+      --bg-dark: #090405;
+      --bg-card: #13080A;
+      --bg-card-hover: #1D0B0E;
+      --bg-glass: rgba(19, 8, 10, 0.75);
+      --border-crimson: rgba(220, 38, 38, 0.25);
+      --border-crimson-hover: rgba(239, 68, 68, 0.6);
+
+      --crimson-primary: #DC2626;
+      --crimson-bright: #EF4444;
+      --crimson-dark: #991B1B;
+      --crimson-glow: rgba(220, 38, 38, 0.4);
+
+      --light-primary: #F8FAFC;
+      --light-secondary: #E2E8F0;
+      --light-muted: #94A3B8;
+      --light-dim: #64748B;
+
+      --accent-emerald: #10B981;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 24px;
+      --font: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--light-primary);
+      font-family: var(--font);
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle background mesh gradient */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(220, 38, 38, 0.15) 0%, transparent 45%),
+        radial-gradient(circle at 85% 60%, rgba(153, 27, 27, 0.12) 0%, transparent 50%),
+        radial-gradient(circle at 50% 90%, rgba(185, 28, 28, 0.1) 0%, transparent 40%);
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header & Navigation */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(16px);
+      background: var(--bg-glass);
+      border-bottom: 1px solid var(--border-crimson);
+      transition: all 0.3s ease;
+    }
+
+    .nav-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 80px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--light-primary);
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--crimson-bright), var(--crimson-dark));
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 20px;
+      box-shadow: 0 0 20px var(--crimson-glow);
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-title span {
+      color: var(--crimson-bright);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--light-secondary);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 15px;
+      transition: color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--crimson-bright);
+    }
+
+    /* Primary CTA Button */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 24px;
+      border-radius: var(--radius-md);
+      font-weight: 600;
+      font-size: 15px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      border: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--crimson-bright), var(--crimson-primary));
+      color: #ffffff;
+      box-shadow: 0 4px 20px var(--crimson-glow);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(239, 68, 68, 0.6);
+      background: linear-gradient(135deg, #F87171, var(--crimson-bright));
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--light-primary);
+      border: 1px solid var(--border-crimson);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(220, 38, 38, 0.15);
+      border-color: var(--border-crimson-hover);
+      color: #ffffff;
+    }
+
+    .btn-lg {
+      padding: 16px 36px;
+      font-size: 17px;
+      border-radius: var(--radius-md);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 100px 0 60px;
+      text-align: center;
+      position: relative;
+    }
+
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 100px;
+      background: rgba(220, 38, 38, 0.12);
+      border: 1px solid var(--border-crimson);
+      color: var(--crimson-bright);
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 24px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .hero-title {
+      font-size: 56px;
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -1.5px;
+      margin-bottom: 24px;
+      background: linear-gradient(180deg, #FFFFFF 30%, #CBD5E1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-title span {
+      background: linear-gradient(135deg, var(--crimson-bright) 0%, #F87171 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-subtitle {
+      font-size: 20px;
+      color: var(--light-muted);
+      max-width: 780px;
+      margin: 0 auto 40px;
+      font-weight: 400;
+      line-height: 1.6;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 48px;
+    }
+
+    .platforms-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      flex-wrap: wrap;
+      padding: 16px 28px;
+      background: rgba(19, 8, 10, 0.6);
+      border: 1px solid var(--border-crimson);
+      border-radius: var(--radius-md);
+      max-width: fit-content;
+      margin: 0 auto;
+    }
+
+    .platform-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--light-secondary);
+    }
+
+    .platform-item svg {
+      fill: var(--crimson-bright);
+    }
+
+    /* Section Styling */
+    .section {
+      padding: 90px 0;
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .section-title {
+      font-size: 38px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      margin-bottom: 16px;
+    }
+
+    .section-subtitle {
+      font-size: 17px;
+      color: var(--light-muted);
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    /* Platform Cards / Download Selector */
+    .download-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 28px;
+    }
+
+    .download-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-crimson);
+      border-radius: var(--radius-lg);
+      padding: 36px 28px;
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .download-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--crimson-bright), transparent);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .download-card:hover {
+      transform: translateY(-6px);
+      background: var(--bg-card-hover);
+      border-color: var(--border-crimson-hover);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.6), 0 0 24px rgba(220, 38, 38, 0.2);
+    }
+
+    .download-card:hover::before {
+      opacity: 1;
+    }
+
+    .card-icon-wrapper {
+      width: 60px;
+      height: 60px;
+      background: rgba(220, 38, 38, 0.12);
+      border: 1px solid var(--border-crimson);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .card-icon-wrapper svg {
+      width: 30px;
+      height: 30px;
+      fill: var(--crimson-bright);
+    }
+
+    .card-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .card-badge {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--crimson-bright);
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card-desc {
+      font-size: 15px;
+      color: var(--light-muted);
+      margin-bottom: 24px;
+      flex-grow: 1;
+    }
+
+    .card-features-list {
+      list-style: none;
+      margin-bottom: 28px;
+    }
+
+    .card-features-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--light-secondary);
+      margin-bottom: 10px;
+    }
+
+    .card-features-list li svg {
+      fill: var(--accent-emerald);
+      flex-shrink: 0;
+    }
+
+    /* Feature Grid */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 28px;
+    }
+
+    .feature-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-crimson);
+      border-radius: var(--radius-md);
+      padding: 32px;
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+      border-color: var(--border-crimson-hover);
+      transform: translateY(-4px);
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      background: rgba(239, 68, 68, 0.1);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .feature-icon svg {
+      width: 24px;
+      height: 24px;
+      fill: var(--crimson-bright);
+    }
+
+    .feature-title {
+      font-size: 19px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .feature-text {
+      font-size: 14px;
+      color: var(--light-muted);
+      line-height: 1.6;
+    }
+
+    /* Code & Architecture Showcase */
+    .arch-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-crimson);
+      border-radius: var(--radius-lg);
+      padding: 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    @media (max-width: 900px) {
+      .arch-box {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .code-window {
+      background: #050203;
+      border: 1px solid rgba(220, 38, 38, 0.3);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 13px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.8);
+    }
+
+    .code-header {
+      background: rgba(220, 38, 38, 0.08);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-bottom: 1px solid rgba(220, 38, 38, 0.2);
+    }
+
+    .code-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .dot-red { background: #EF4444; }
+    .dot-yellow { background: #F59E0B; }
+    .dot-green { background: #10B981; }
+
+    .code-title {
+      font-size: 12px;
+      color: var(--light-dim);
+      margin-left: auto;
+    }
+
+    .code-body {
+      padding: 20px;
+      color: var(--light-secondary);
+      overflow-x: auto;
+      line-height: 1.7;
+    }
+
+    .token-key { color: var(--crimson-bright); }
+    .token-string { color: #10B981; }
+    .token-num { color: #60A5FA; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-crimson);
+      padding: 60px 0 40px;
+      background: #050203;
+    }
+
+    .footer-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .footer-copy {
+      font-size: 14px;
+      color: var(--light-dim);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .footer-links a {
+      color: var(--light-muted);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.2s ease;
+    }
+
+    .footer-links a:hover {
+      color: var(--crimson-bright);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <header>
+    <div class="container nav-wrapper">
+      <a href="#" class="brand">
+        <div class="brand-icon">M</div>
+        <div class="brand-title">MovieBox <span>Pro</span></div>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#downloads">Downloads</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#architecture">Architecture</a></li>
+        <li><a href="#api">API v2</a></li>
+        <li><a href="https://github.com/Zcross091/MovieBox-Pro" target="_blank" rel="noopener">GitHub</a></li>
+      </ul>
+      <a href="#downloads" class="btn btn-primary">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
+        Download App
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <div class="badge-pill">🔥 Multi-Platform Release v26.1225.20</div>
+      <h1 class="hero-title">High-Performance Media Streaming <br>for <span>Windows PC, Android & TV</span></h1>
+      <p class="hero-subtitle">
+        A complete open-source media ecosystem featuring REST API v2 token-signed CDN stream delivery, AES-GCM session cryptography, and responsive native clients.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#downloads" class="btn btn-primary btn-lg">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z"/></svg>
+          Download Latest Release
+        </a>
+        <a href="https://github.com/Zcross091/MovieBox-Pro" target="_blank" rel="noopener" class="btn btn-secondary btn-lg">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          View Source Code
+        </a>
+      </div>
+
+      <div class="platforms-banner">
+        <div class="platform-item">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path d="M0 3.449L9.75 2.1v9.451H0m10.95-9.6L24 0v11.4H10.95M0 12.6h9.75v9.451L0 20.7V12.6m10.95 0H24V24l-13.05-1.85V12.6z"/></svg>
+          Windows 10 / 11
+        </div>
+        <div class="platform-item">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5516 0 .9997.4482.9997.9993.0004.5511-.4481.9997-.9997.9997zm-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5516 0 .9997.4482.9997.9993 0 .5511-.4481.9997-.9997.9997zm11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1521-.5676.416.416 0 00-.5676.1521l-2.0223 3.503C15.5902 8.3582 13.8533 8.01 12 8.01c-1.8533 0-3.5902.3482-5.1368.9398L4.8409 5.4467a.416.416 0 00-.5676-.1521.416.416 0 00-.1521.5676l1.9973 3.4592C2.6889 11.0967.3438 14.2882.0004 18h23.9992c-.3434-3.7118-2.6885-6.9033-6.1191-8.6786z"/></svg>
+          Android Mobile
+        </div>
+        <div class="platform-item">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
+          Android TV & Google TV
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Download Hub -->
+  <section class="section" id="downloads">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Download Official Applications</h2>
+        <p class="section-subtitle">Select your operating system below to install the native desktop or mobile application.</p>
+      </div>
+
+      <div class="download-grid">
+
+        <!-- Windows PC Card -->
+        <div class="download-card">
+          <div class="card-icon-wrapper">
+            <svg viewBox="0 0 24 24"><path d="M0 3.449L9.75 2.1v9.451H0m10.95-9.6L24 0v11.4H10.95M0 12.6h9.75v9.451L0 20.7V12.6m10.95 0H24V24l-13.05-1.85V12.6z"/></svg>
+          </div>
+          <div class="card-badge">Windows Executable (.zip)</div>
+          <h3 class="card-title">Windows PC Desktop</h3>
+          <p class="card-desc">Standalone 64-bit desktop application for Windows 10/11. No browser required.</p>
+          <ul class="card-features-list">
+            <li><svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> Space / K for Play & Pause</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> Left/Right Arrow & J/L seeking</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> Up/Down Arrow volume adjustment</li>
+          </ul>
+          <a href="https://github.com/Zcross091/MovieBox-Pro/releases/latest" target="_blank" rel="noopener" class="btn btn-primary">
+            Download `movieboxpro-windows.zip`
+          </a>
+        </div>
+
+        <!-- Android Mobile Card -->
+        <div class="download-card">
+          <div class="card-icon-wrapper">
+            <svg viewBox="0 0 24 24"><path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5516 0 .9997.4482.9997.9993.0004.5511-.4481.9997-.9997.9997zm-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5516 0 .9997.4482.9997.9993 0 .5511-.4481.9997-.9997.9997zm11.4045-6.02l1.9973-3.4592a.416.416 0 00-.1521-.5676.416.416 0 00-.5676.1521l-2.0223 3.503C15.5902 8.3582 13.8533 8.01 12 8.01c-1.8533 0-3.5902.3482-5.1368.9398L4.8409 5.4467a.416.416 0 00-.5676-.1521.416.416 0 00-.1521.5676l1.9973 3.4592C2.6889 11.0967.3438 14.2882.0004 18h23.9992c-.3434-3.7118-2.6885-6.9033-6.1191-8.6786z"/></svg>
+          </div>
+          <div class="card-badge">Android Package (.apk)</div>
+          <h3 class="card-title">Android Phone & Tablet</h3>
+          <p class="card-desc">Native APK optimized for Android smartphones and tablets running Android 9.0+.</p>
+          <ul class="card-features-list">
+            <li><svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> Responsive touch controls</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> In-app automatic updates</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> Multi-quality stream switching</li>
+          </ul>
+          <a href="https://github.com/Zcross091/MovieBox-Pro/releases/latest" target="_blank" rel="noopener" class="btn btn-primary">
+            Download `movieboxpro-phone.apk`
+          </a>
+        </div>
+
+        <!-- Android TV Card -->
+        <div class="download-card">
+          <div class="card-icon-wrapper">
+            <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
+          </div>
+          <div class="card-badge">Android TV Flavor (.apk)</div>
+          <h3 class="card-title">Android TV & Fire TV</h3>
+          <p class="card-desc">Dedicated Leanback launcher build for smart TVs, Google TV dongles, and Nvidia Shield.</p>
+          <ul class="card-features-list">
+            <li><svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> LEANBACK Launcher Banner</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> Native D-Pad focus navigation</li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg> TV remote media key forwarding</li>
+          </ul>
+          <a href="https://github.com/Zcross091/MovieBox-Pro/releases/latest" target="_blank" rel="noopener" class="btn btn-primary">
+            Download `movieboxpro-tv.apk`
+          </a>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Key Features Grid -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Core Platform Features</h2>
+        <p class="section-subtitle">Engineered for security, high throughput video streaming, and cross-platform flexibility.</p>
+      </div>
+
+      <div class="features-grid">
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-5.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L9 14.17l7.59-7.59L18 8l-9 9z"/></svg>
+          </div>
+          <h3 class="feature-title">AES-GCM Session Crypto</h3>
+          <p class="feature-text">
+            Client-server communication uses 256-bit AES-GCM envelope encryption (`moviebox_api_v2_aes`) with secure memory key zeroing after execution.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg>
+          </div>
+          <h3 class="feature-title">Token-Signed Stream URLs</h3>
+          <p class="feature-text">
+            Media links are signed with dynamic cryptographic parameters (`KEY1`..`KEY8`), quality tiers, and expiry timestamp validation.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          </div>
+          <h3 class="feature-title">Dual Video Engines</h3>
+          <p class="feature-text">
+            Choose between ExoPlayer / Media3 engine for native Android or FebPlayer (VLC + FFmpeg + live555) for high-bitrate desktop streams.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+          </div>
+          <h3 class="feature-title">Local Forwarder Proxy</h3>
+          <p class="feature-text">
+            Embedded `FebHttpsForwarder` proxy running on `127.0.0.1` handles header rewriting and retry loops for cast playback devices.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0012 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+          </div>
+          <h3 class="feature-title">In-App Self Updater</h3>
+          <p class="feature-text">
+            Automatic background check queries latest GitHub releases and prompts users for seamless one-click package upgrades.
+          </p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <svg viewBox="0 0 24 24"><path d="M4 6h16v12H4zM20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2z"/></svg>
+          </div>
+          <h3 class="feature-title">Adaptive HLS Manifests</h3>
+          <p class="feature-text">
+            Supports `master.m3u8` resolution switching from 360p SD up to 4K Ultra HD and original source streams.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Architecture & Code Showcase -->
+  <section class="section" id="architecture">
+    <div class="container" id="api">
+      <div class="arch-box">
+        <div>
+          <div class="badge-pill">Backend Architecture</div>
+          <h2 class="section-title">Token-Signed CDN Stream URL Generation</h2>
+          <p style="color: var(--light-muted); margin-bottom: 24px;">
+            The backend API server verifies session keys and constructs signed playback URLs containing `KEY1` authentication tokens, `KEY2` expiry, `KEY3` quality rank, and `KEY7` quality lists.
+          </p>
+          <a href="https://github.com/Zcross091/MovieBox-Pro/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener" class="btn btn-secondary">
+            Read ARCHITECTURE.md
+          </a>
+        </div>
+
+        <div class="code-window">
+          <div class="code-header">
+            <div class="code-dot dot-red"></div>
+            <div class="code-dot dot-yellow"></div>
+            <div class="code-dot dot-green"></div>
+            <div class="code-title">crypto/session.js</div>
+          </div>
+          <div class="code-body">
+<pre><code><span class="token-key">function</span> signStreamUrl({ videoId, quality, expiry }) {
+  <span class="token-key">const</span> key1 = crypto.createHash(<span class="token-string">'sha256'</span>)
+    .update(<span class="token-string">`\${videoId}:\${expiry}:\${quality}`</span>)
+    .digest(<span class="token-string">'base64url'</span>);
+
+  <span class="token-key">return</span> <span class="token-string">`https://sz-hk1.shegu.net:8443/vip/p4/stream.mp4`</span>
+    + <span class="token-string">`?KEY1=\${key1}&KEY2=\${expiry}&KEY3=15`</span>
+    + <span class="token-string">`&KEY7=febbox_video_quality_list_v3`</span>;
+}</code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-wrapper">
+        <a href="#" class="brand">
+          <div class="brand-icon">M</div>
+          <div class="brand-title">MovieBox <span>Pro</span></div>
+        </a>
+        <ul class="footer-links">
+          <li><a href="#downloads">Downloads</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="https://github.com/Zcross091/MovieBox-Pro/releases" target="_blank" rel="noopener">Releases</a></li>
+          <li><a href="https://github.com/Zcross091/MovieBox-Pro" target="_blank" rel="noopener">GitHub</a></li>
+        </ul>
+      </div>
+      <div class="footer-copy">
+        &copy; MovieBox Pro Streaming Project. Released under MIT License. Available on GitHub Pages.
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
